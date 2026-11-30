@@ -15,4 +15,19 @@ public class CatalogController : Controller
     ];
 
     public IActionResult Index() => View(_books);
+
+    // Odată ce acțiunea are o rută pe atribute, ruta convențională nu mai ajunge la ea,
+    // așa că /Catalog/Details/{id} trebuie declarat explicit, alături de /carti/{id}.
+    [HttpGet("Catalog/Details/{id:int}")]
+    [HttpGet("carti/{id:int}")]
+    public IActionResult Details(int id)
+    {
+        var book = _books.FirstOrDefault(b => b.ID == id);
+        if (book is null) return NotFound();
+        return View(book);
+    }
+
+    [HttpGet("carti/autor/{name}")]
+    public IActionResult ByAuthor(string name) =>
+        View("Index", _books.Where(b => b.Author.Contains(name, StringComparison.OrdinalIgnoreCase)));
 }
