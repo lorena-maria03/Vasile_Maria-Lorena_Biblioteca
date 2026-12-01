@@ -25,7 +25,7 @@ namespace Biblioteca.Controllers
 
         // GET: Books
         public async Task<IActionResult> Index(string? sortOrder, string? currentFilter,
-                                               string? searchString, int? pageNumber)
+                                               string? searchString, int? pageNumber, int? genreId)
         {
             ViewData["CurrentSort"] = sortOrder;
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
@@ -35,11 +35,15 @@ namespace Biblioteca.Controllers
             if (searchString != null) pageNumber = 1;
             else searchString = currentFilter;
             ViewData["CurrentFilter"] = searchString;
+            ViewData["CurrentGenre"] = genreId;
+            ViewData["GenreFilter"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name", genreId);
 
             var books = _context.Book.AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
                 books = books.Where(b => b.Title.Contains(searchString));
+            if (genreId != null)
+                books = books.Where(b => b.GenreID == genreId);
 
             books = sortOrder switch
             {
