@@ -40,6 +40,19 @@ namespace Biblioteca.Controllers
                 return NotFound();
             }
 
+            ViewData["Books"] = await _context.Book
+                .Where(b => b.AuthorID == id)
+                .OrderBy(b => b.Title)
+                .Select(b => new BookListItem(b.ID, b.Title, "",
+                    b.Genre != null ? b.Genre.Name : "", b.Price, b.Orders.Count))
+                .ToListAsync();
+            ViewData["TotalOrders"] = await _context.Order.CountAsync(o => o.Book.AuthorID == id);
+            ViewData["DistinctGenres"] = await _context.Book
+                .Where(b => b.AuthorID == id && b.GenreID != null)
+                .Select(b => b.GenreID)
+                .Distinct()
+                .CountAsync();
+
             return View(author);
         }
 
