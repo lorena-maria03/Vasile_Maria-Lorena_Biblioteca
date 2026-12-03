@@ -5,6 +5,8 @@ using Biblioteca.Api;
 using Scalar.AspNetCore;
 using Microsoft.Extensions.AI;
 using OllamaSharp;
+using Microsoft.Extensions.ML;
+using Biblioteca.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<LibraryContext>(options =>
@@ -18,6 +20,13 @@ builder.Services.AddOpenApi();
 // Ollama ascultă local, pe portul 11434; numele modelului este cel din ollama list
 IChatClient chat = new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2");
 builder.Services.AddChatClient(chat);
+
+// Modelul ML.NET de recomandări (antrenat în Biblioteca.ML.Training)
+builder.Services
+    .AddPredictionEnginePool<BookRating, BookRatingPrediction>()
+    .FromFile(modelName: "BookRecommender",
+              filePath: "MLModels/BookRecommender.zip",
+              watchForChanges: true);
 
 var app = builder.Build();
 app.MapLibraryApi();
