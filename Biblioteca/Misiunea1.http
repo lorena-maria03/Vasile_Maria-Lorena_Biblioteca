@@ -74,3 +74,22 @@ GET {{host}}/api/v2/ask?q=Ce cărți de Liviu Rebreanu aveți în bibliotecă ș
 
 ### 14b. Pitch pentru cartea 37 (Experimentul 2)
 POST {{host}}/api/v2/books/37/pitch
+
+### ===== Î5 · Misiunea 3: recomandări pentru un cititor =====
+
+### Cititorul 5 (are evaluări → recomandă modelul)
+GET {{host}}/api/v2/readers/5/recommendations
+###
+GET {{host}}/api/v2/readers/5/recommendations?top=3
+###
+GET {{host}}/api/v2/readers/999/recommendations
+
+### Cold start, regulă cu regulă (cititorul 999 nu are evaluări)
+### R1 · cele mai multe evaluări
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=R1
+###
+### R2 · cea mai mare medie, fără prag
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=R2
+###
+### R3 · cea mai mare medie, cu minimum N evaluări (schimbați N)
+GET {{host}}/api/v2/readers/999/recommendations?top=3&rule=R3&minRatings=5
