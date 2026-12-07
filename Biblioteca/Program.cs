@@ -37,7 +37,14 @@ builder.Services.AddPredictionEnginePool<BookText, GenrePrediction>()
 // Serviciul care reantrenează modelul de recomandare din db.Rating (Î5-M2)
 builder.Services.AddScoped<RecommenderTrainer>();
 
+// Î6-M2: gRPC
+builder.Services.AddGrpc();
+builder.Services.AddScoped<RecommendationService>();
+
 var app = builder.Build();
+
+// Î6-M2: serviciul gRPC de recomandări
+app.MapGrpcService<RecommenderGrpcService>();
 app.MapLibraryApi();
 
 // Î5-M3: recomandări pentru un cititor (cu regulă de rezervă pentru cold start)
