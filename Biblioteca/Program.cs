@@ -41,7 +41,15 @@ builder.Services.AddScoped<RecommenderTrainer>();
 builder.Services.AddGrpc();
 builder.Services.AddScoped<RecommendationService>();
 
+// Î7-M1: serverul MCP (tool-urile din Mcp/LibraryTools.cs)
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
+
+// Î7-M1: endpoint-ul MCP
+app.MapMcp("/mcp");
 
 // Î6-M2: serviciul gRPC de recomandări
 app.MapGrpcService<RecommenderGrpcService>();
