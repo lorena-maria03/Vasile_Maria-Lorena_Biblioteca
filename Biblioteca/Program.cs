@@ -46,7 +46,20 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
 
+// Î8-M2: modelul de embeddings (Misiunea 3 · Partea C: "nomic-embed-text") + indexul RAG
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+    new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
+builder.Services.AddSingleton<DocumentIndex>();
+
 var app = builder.Build();
+
+// Î8-M2: construim indexul o singură dată, la pornire (câteva secunde)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+    var index = app.Services.GetRequiredService<DocumentIndex>();
+    await index.BuildAsync(db, Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md"));
+}
 
 // Î7-M1: endpoint-ul MCP
 app.MapMcp("/mcp");
