@@ -9,6 +9,11 @@ namespace Biblioteca.Controllers;
 // și face un singur apel la model (spre deosebire de agentul din Î8, care decide singur când caută).
 public class AskController(DocumentIndex index, [FromKeyedServices("ollama")] IChatClient chat) : Controller
 {
+    // Î9-A3: pragul de scor. Scorul primului fragment: „Pot lucra cu laptopul în sala de lectură?” = 0,603,
+    // „Cum se instalează Visual Studio?” = 0,334. Pragul e între ele, dar aproape de capătul de jos,
+    // pentru că și întrebări legitime pot avea scoruri mici (ex. „Am pierdut o carte, ce fac?” = 0,370).
+    private const double MinScore = 0.35;
+
     [HttpGet]
     public IActionResult Index() => View(new AskViewModel());
 
@@ -20,6 +25,16 @@ public class AskController(DocumentIndex index, [FromKeyedServices("ollama")] IC
 
         // 1 · Retrieval: cele mai apropiate 3 fragmente din regulament
         vm.Sources = await index.SearchAsync(vm.Question, 3, "regulament", ct);
+
+        // Î9-A3: păstrăm doar fragmentele suficient de apropiate; dacă nu rămâne niciunul,
+        // răspundem „nu știu” fără să mai apelăm modelul
+        vm.Sources = vm.Sources.Where(s => s.Score >= MinScore).ToList();
+        if (vm.Sources.Count == 0)
+        {
+            vm.Answer = "Regulamentul nu precizează. Întrebați personalul bibliotecii.";
+            vm.Milliseconds = sw.ElapsedMilliseconds;
+            return View(vm);
+        }
 
         // 2 · Augmentation: fragmentele intră în prompt, numerotate
         var fragmente = string.Join("\n\n",
