@@ -51,6 +51,11 @@ builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
     new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
 builder.Services.AddSingleton<DocumentIndex>();
 
+// Î9-A2: clientul de chat Ollama, înregistrat cu cheie, pentru pagina „Întreabă regulamentul”
+// (fără cheie, ar înlocui IChatClient-ul folosit de /pitch și /ask)
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
+
 var app = builder.Build();
 
 // Î8-M2: construim indexul o singură dată, la pornire (câteva secunde)
