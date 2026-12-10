@@ -10,6 +10,7 @@ using Biblioteca.Data;
 using Biblioteca.Models;
 using Biblioteca.ViewModels;
 using Microsoft.Extensions.ML;
+using Microsoft.ML.Data;
 
 namespace Biblioteca.Controllers
 {
@@ -202,8 +203,25 @@ namespace Biblioteca.Controllers
         {
             if (string.IsNullOrWhiteSpace(req.Description))
                 return BadRequest("Descrierea este goală.");
-            var p = pool.Predict("GenreClassifier", new BookText { Description = req.Description });
-            return Json(new { genre = p.Genre, confidence = p.Score.Max() });
+            // Proiect întrebarea 3: primele 3 genuri cu probabilitățile lor
+            // Numele genurilor corespunzătoare fiecărei poziții din Score sunt în slot names
+            var engine = pool.GetPredictionEngine("GenreClassifier");
+            try
+            {
+                var p = engine.Predict(new BookText { Description = req.Description });
+                VBuffer<ReadOnlyMemory<char>> names = default;
+                engine.OutputSchema["Score"].GetSlotNames(ref names);
+                var top = names.DenseValues()
+                    .Select((n, i) => new { genre = n.ToString(), probability = p.Score[i] })
+                    .OrderByDescending(x => x.probability)
+                    .Take(3)
+                    .ToList();
+                return Json(new { genre = p.Genre, top });
+            }
+            finally
+            {
+                pool.ReturnPredictionEngine("GenreClassifier", engine);
+            }
         }
 
         private bool BookExists(int id)

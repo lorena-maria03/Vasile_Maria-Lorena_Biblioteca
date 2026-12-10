@@ -66,7 +66,7 @@
             if (!r.ok) { document.getElementById("suggestion").textContent = "Scrieți o descriere."; return; }
             const d = await r.json();
             document.getElementById("suggestion").textContent =
-                d.genre + " (" + Math.round(d.confidence * 100) + "% încredere)";
+                d.top.map(g => g.genre + " " + Math.round(g.probability * 100) + "%").join(" · ");
         });
     </script>
 }
