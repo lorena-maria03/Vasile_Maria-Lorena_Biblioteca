@@ -20,10 +20,12 @@ namespace Biblioteca.Controllers
     {
         private readonly LibraryContext _context;
         private readonly ILogger<BooksController> _logger;
+        private readonly DocumentIndex _index;           // Î9-A1: indexul RAG urmează catalogul
 
-        public BooksController(LibraryContext context, ILogger<BooksController> logger)
+        public BooksController(LibraryContext context, DocumentIndex index, ILogger<BooksController> logger)
         {
             _context = context;
+            _index = index;
             _logger = logger;
         }
 
@@ -111,6 +113,7 @@ namespace Biblioteca.Controllers
             {
                 _context.Add(book);
                 await _context.SaveChangesAsync();
+                await _index.IndexBookAsync(_context, book.ID);
                 return RedirectToAction(nameof(Index));
             }
             ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName", book.AuthorID);
@@ -158,6 +161,7 @@ namespace Biblioteca.Controllers
             book.Description = vm.Description;
             book.AuthorID = vm.AuthorID; book.GenreID = vm.GenreID;
             await _context.SaveChangesAsync();
+            await _index.IndexBookAsync(_context, book.ID);
             return RedirectToAction(nameof(Index));
         }
 
@@ -193,6 +197,7 @@ namespace Biblioteca.Controllers
             }
 
             await _context.SaveChangesAsync();
+            await _index.RemoveBookAsync(id);
             return RedirectToAction(nameof(Index));
         }
 
