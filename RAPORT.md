@@ -37,4 +37,6 @@ Acuratețea a ieșit identică în două rulări consecutive; doar timpii variaz
 
 ## 4. Folosirea AI
 
-- Un asistent AI a fost folosit doar la redactarea acestui raport și, cel mult, la analiza codului existent.
+Am folosit Claude Code (Anthropic) ca asistent pe parcursul proiectului. M-a ajutat să înțeleg cerințele și codul existent, să identific fișierele care trebuiau modificate și să stabilesc structura programului experimental. Am discutat cu el variantele de features și rezultatele obținute și l-am folosit la redactarea acestui raport.
+
+Deciziile, implementarea, rularea locală și verificarea rezultatelor îmi aparțin. Cifrele din raport sunt cele obținute la rulare.
